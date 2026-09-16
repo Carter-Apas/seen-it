@@ -1,0 +1,158 @@
+:host {
+  --paper: #f8f7f2;
+  --ink: #283a32;
+  --quiet: #64716a;
+  --line: #283a3226;
+  --leaf: #35674b;
+  --inset: #eeeee6;
+  --alert: #994b37;
+  font:
+    14px/1.45 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  color: var(--ink);
+}
+#outline,
+#panel,
+#toast {
+  font:
+    14px/1.45 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  color: var(--ink);
+}
+* {
+  box-sizing: border-box;
+}
+button,
+input,
+select {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 8px 12px;
+  border-radius: 6px;
+}
+button:hover {
+  background: var(--inset);
+}
+button:active {
+  transform: translateY(1px);
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--leaf);
+  outline-offset: 2px;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.primary,
+.dismiss {
+  background: var(--leaf);
+  color: var(--paper);
+}
+.primary:hover,
+.dismiss:hover {
+  background: var(--ink);
+}
+#panel {
+  pointer-events: auto;
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 360px;
+  max-width: calc(100vw - 40px);
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  padding: 20px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+#panel[hidden],
+#toast[hidden] {
+  display: none;
+}
+.eyebrow {
+  color: var(--quiet);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+}
+h2 {
+  font-size: 20px;
+  letter-spacing: -0.04em;
+  margin: 8px 0;
+}
+p {
+  margin: 8px 0 16px;
+  color: var(--quiet);
+}
+.row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+label {
+  display: block;
+  font-size: 12px;
+  margin-top: 12px;
+}
+input,
+select {
+  width: 100%;
+  padding: 8px;
+  margin-top: 4px;
+  color: var(--ink);
+  background: var(--inset);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+input.code {
+  font:
+    12px/1.5 ui-monospace,
+    monospace;
+}
+#outline {
+  position: fixed;
+  pointer-events: none;
+  border: 2px solid var(--leaf);
+  background: #35674b16;
+  border-radius: 4px;
+  display: none;
+}
+#toast {
+  pointer-events: auto;
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  max-width: calc(100vw - 40px);
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+}
+#toast button {
+  margin-left: 12px;
+}
+.error {
+  color: var(--alert);
+}
+#sample {
+  font:
+    11px/1.5 ui-monospace,
+    monospace;
+  overflow-wrap: anywhere;
+  max-height: 64px;
+  overflow: auto;
+}

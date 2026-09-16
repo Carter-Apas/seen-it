@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Seen It</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <span class="wordmark">[−] SEEN IT</span
+      ><span class="local">LOCAL ONLY</span>
+    </header>
+    <main>
+      <div class="site-line">
+        <h1 id="hostname">Your shortlist, lighter.</h1>
+        <button id="pause" class="quiet" hidden>Pause</button>
+      </div>
+      <p id="status" class="muted" role="status">Connecting to this tab…</p>
+      <button id="pick" class="primary wide" disabled>
+        ＋ Choose an item pattern
+      </button>
+      <p class="hint">
+        Outline one item. Every matching item gets an Ignore button.
+      </p>
+      <div id="notice" class="notice" role="alert" hidden></div>
+      <section class="shelf">
+        <div class="section-title">
+          <h2>Out of your way <span id="count">0</span></h2>
+          <button id="undo" class="quiet" disabled>Undo last</button>
+        </div>
+        <label class="sr-only" for="search">Search ignored listings</label
+        ><input
+          id="search"
+          type="search"
+          placeholder="Find an ignored listing…"
+        />
+        <ul id="ignored"></ul>
+        <button id="more" class="quiet" hidden>Show more</button>
+        <button id="clear" class="quiet" hidden>
+          Restore all on this site
+        </button>
+      </section>
+      <details id="rules-section">
+        <summary>Item patterns <span id="rule-count">0</span></summary>
+        <div id="rules"></div>
+      </details>
+      <details>
+        <summary>Saved sites</summary>
+        <div id="sites" class="site-list"></div>
+      </details>
+      <footer>
+        <button id="export" class="quiet">Export backup</button
+        ><button id="import" class="quiet">Import backup</button
+        ><input id="file" type="file" accept="application/json,.json" hidden />
+      </footer>
+    </main>
+    <template id="rule-template"
+      ><form class="rule-editor">
+        <label
+          >Pattern name<input name="name" maxlength="120" required
+        /></label>
+        <label
+          >Card selector<input name="selector" class="code" required
+        /></label>
+        <fieldset>
+          <legend>Identify by</legend>
+          <label><input type="radio" name="mode" value="link" /> Link</label
+          ><label
+            ><input type="radio" name="mode" value="attribute" />
+            Attribute</label
+          ><label
+            ><input type="radio" name="mode" value="text" /> Exact text</label
+          >
+        </fieldset>
+        <label class="link-field"
+          >Link selector<input
+            name="linkSelector"
+            class="code"
+            placeholder="a[href]"
+        /></label>
+        <label class="attribute-field"
+          >Attribute on card<input
+            name="attribute"
+            class="code"
+            placeholder="data-id"
+        /></label>
+        <div class="editor-actions">
+          <button type="submit">Save changes</button
+          ><button type="button" class="delete quiet">Remove pattern</button>
+        </div>
+      </form></template
+    >
+    <script src="../dist/popup.js"></script>
+  </body>
+</html>

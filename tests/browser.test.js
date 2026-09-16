@@ -91,9 +91,6 @@ test(
         "data-dom-ignorer-preview",
         "true",
       );
-      await ui
-        .locator("#panel")
-        .screenshot({ path: join(root, "test-results/picker.png") });
       await ui.getByRole("button", { name: "Use this pattern" }).click();
       const dismissButtons = page.locator("dom-ignorer-control .dismiss");
       await expect(dismissButtons).toHaveCount(6);
@@ -258,13 +255,6 @@ test(
         "data-dom-ignorer-hidden",
         "true",
       );
-      await popup
-        .locator("body")
-        .screenshot({ path: join(root, "test-results/popup.png") });
-      await page.screenshot({
-        path: join(root, "test-results/demo.png"),
-        fullPage: true,
-      });
 
       await page.evaluate(() => {
         history.pushState({}, "", "/?q=different-motors");

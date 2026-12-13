@@ -4,14 +4,10 @@ import { readFile } from "node:fs/promises";
 
 import { canonicalURL, identity } from "../src/shared/identity.js";
 import { validateBackup } from "../src/shared/validation.js";
-import {
-  mergeBackup,
-  readDatabase,
-  readSite,
-  writeSite,
-} from "../src/background/storage.js";
+import { mergeBackup } from "../src/background/storage.js";
 import { applySiteAction } from "../src/background/site-actions.js";
 import { formatBytes } from "../src/popup/usage.js";
+import { applyStorageChanges } from "../src/content/stored-site.js";
 test("tracking is removed while query-based listing IDs are preserved", () => {
   assert.equal(
     canonicalURL(
@@ -158,56 +154,172 @@ test("the extension is not limited by the local storage quota", async () => {
   assert.ok(manifest.permissions.includes("unlimitedStorage"));
 });
 
-test("sites are stored under their own keys after migrating the legacy key", async () => {
-  const store = {
-    data: {
-      version: 1,
-      sites: {
-        "a.com": { paused: false, rules: [], ignored: [] },
-        "b.com": {
-          paused: true,
-          rules: [],
-          ignored: [{ key: "url:b", title: "B", at: 1 }],
-        },
-      },
-    },
-  };
+const fakeStorage = (initial = {}) => {
+  const store = structuredClone(initial);
+  const writes = [];
+
+  const keysOf = (keys) => [keys].flat();
+
   globalThis.chrome = {
     storage: {
       local: {
-        get: async (key) =>
-          key === null
+        get: async (keys) =>
+          keys === null
             ? structuredClone(store)
-            : Object.hasOwn(store, key)
-              ? { [key]: structuredClone(store[key]) }
-              : {},
-        set: async (values) => Object.assign(store, structuredClone(values)),
-        remove: async (key) => {
-          delete store[key];
+            : Object.fromEntries(
+                keysOf(keys)
+                  .filter((key) => Object.hasOwn(store, key))
+                  .map((key) => [key, structuredClone(store[key])]),
+              ),
+        set: async (values) => {
+          writes.push(...Object.keys(values));
+          Object.assign(store, structuredClone(values));
+        },
+        remove: async (keys) => {
+          for (const key of keysOf(keys)) {
+            writes.push(`-${key}`);
+            delete store[key];
+          }
         },
       },
     },
   };
+  return { store, writes };
+};
 
-  const b = await readSite("b.com");
+let storageInstance = 0;
 
-  assert.deepEqual(Object.keys(store).sort(), ["site:a.com", "site:b.com"]);
-  assert.equal(b.paused, true);
-  assert.deepEqual(await readSite("new.com"), {
-    paused: false,
-    rules: [],
-    ignored: [],
+const freshStorage = () =>
+  import(`../src/background/storage.js?instance=${storageInstance++}`);
+
+const listing = (index) => ({
+  key: `url:${index}`,
+  title: `L${index}`,
+  at: index,
+});
+
+const listings = (count) =>
+  Array.from({ length: count }, (_, index) => listing(index));
+
+test("legacy and per-site data migrate to chunked storage", async () => {
+  const { store } = fakeStorage({
+    data: {
+      version: 1,
+      sites: {
+        "a.com": { paused: false, rules: [], ignored: listings(2) },
+      },
+    },
+    "site:b.com": { paused: true, rules: [], ignored: listings(501) },
   });
+  const storage = await freshStorage();
 
-  const untouched = store["site:a.com"];
-
-  await writeSite("b.com", { ...b, paused: false });
-
-  assert.equal(store["site:a.com"], untouched);
-  assert.equal(store["site:b.com"].paused, false);
-  assert.deepEqual(Object.keys((await readDatabase()).sites).sort(), [
+  assert.deepEqual((await storage.readSite("a.com")).ignored, listings(2));
+  assert.deepEqual((await storage.readSite("b.com")).ignored, listings(501));
+  assert.deepEqual(Object.keys(store).sort(), [
+    "ignored:a.com:0",
+    "ignored:b.com:0",
+    "ignored:b.com:1",
+    "site:a.com",
+    "site:b.com",
+  ]);
+  assert.deepEqual(store["site:b.com"], { paused: true, rules: [], chunks: 2 });
+  assert.deepEqual(Object.keys((await storage.readDatabase()).sites).sort(), [
     "a.com",
     "b.com",
   ]);
   delete globalThis.chrome;
+});
+
+test("site actions write only the chunks they change", async () => {
+  const { store, writes } = fakeStorage({
+    "site:big.com": { paused: false, rules: [], ignored: listings(1200) },
+  });
+  const storage = await freshStorage();
+
+  const act = async (message) => {
+    const site = await storage.readSite("big.com");
+    await applySiteAction(site, message, "big.com");
+    writes.length = 0;
+    await storage.writeSite("big.com", site);
+    return [...writes];
+  };
+
+  assert.deepEqual(
+    await act({ type: "ignore", key: "url:new", title: "New" }),
+    ["ignored:big.com:2"],
+  );
+  assert.deepEqual(await act({ type: "restore", key: "url:3" }), [
+    "ignored:big.com:0",
+  ]);
+  assert.deepEqual(await act({ type: "undo" }), ["ignored:big.com:2"]);
+  assert.deepEqual(await act({ type: "pause", value: true }), ["site:big.com"]);
+
+  const reloaded = await (await freshStorage()).readSite("big.com");
+
+  assert.deepEqual(
+    reloaded.ignored,
+    listings(1200).filter((item) => item.key !== "url:3"),
+  );
+  assert.equal(reloaded.paused, true);
+  assert.deepEqual(await act({ type: "clear" }), [
+    "site:big.com",
+    "-ignored:big.com:0",
+    "-ignored:big.com:1",
+    "-ignored:big.com:2",
+  ]);
+  assert.deepEqual(Object.keys(store), ["site:big.com"]);
+  delete globalThis.chrome;
+});
+
+test("a site whose chunks empty out is rewritten compactly", async () => {
+  const { store } = fakeStorage({
+    "site:big.com": { paused: false, rules: [], ignored: listings(1500) },
+  });
+  const storage = await freshStorage();
+  const site = await storage.readSite("big.com");
+
+  site.ignored = site.ignored.slice(1000);
+  await storage.writeSite("big.com", site);
+
+  assert.equal(store["site:big.com"].chunks, 1);
+  assert.deepEqual(store["ignored:big.com:0"], listings(1500).slice(1000));
+  assert.equal(Object.hasOwn(store, "ignored:big.com:1"), false);
+  assert.deepEqual(
+    (await (await freshStorage()).readSite("big.com")).ignored,
+    listings(1500).slice(1000),
+  );
+  delete globalThis.chrome;
+});
+
+test("pages follow chunk changes for their own site only", () => {
+  const stored = {
+    paused: false,
+    rules: [],
+    chunks: [listings(2), [listing(2)]],
+  };
+
+  assert.equal(
+    applyStorageChanges(
+      stored,
+      { "ignored:other.com:0": { newValue: [] } },
+      "big.com",
+    ),
+    false,
+  );
+  applyStorageChanges(
+    stored,
+    { "ignored:big.com:1": { newValue: [listing(2), listing(3)] } },
+    "big.com",
+  );
+  assert.deepEqual(stored.chunks.flat(), listings(4));
+  applyStorageChanges(
+    stored,
+    {
+      "site:big.com": { newValue: { paused: true, rules: [], chunks: 1 } },
+      "ignored:big.com:1": { oldValue: [] },
+    },
+    "big.com",
+  );
+  assert.equal(stored.paused, true);
+  assert.deepEqual(stored.chunks, [listings(2)]);
 });

@@ -2,21 +2,31 @@ import { createUI } from "./ui.js";
 import { createControls } from "./controls.js";
 import { createPicker } from "./picker.js";
 import { applyHidden, collectMatches } from "./matching.js";
+import { applyStorageChanges } from "./stored-site.js";
 
 import { sendMessage } from "../shared/messaging.js";
-import { emptySite } from "../shared/validation.js";
-import { siteStorageKey } from "../shared/constants.js";
 
 export const startContent = () => {
-  let site = emptySite();
+  let stored = { paused: false, rules: [], chunks: [] };
+  let site = { paused: false, rules: [], ignored: [] };
   let timer;
   let frame;
   let result = { matches: [], hidden: new Set(), errors: [] };
 
+  const refreshSite = () => {
+    site = {
+      paused: stored.paused,
+      rules: stored.rules,
+      ignored: stored.chunks.flat(),
+    };
+  };
+
   const mutateSite = async (type, values) => {
-    site = await sendMessage(type, values);
+    const settings = await sendMessage(type, values);
+    stored = { ...stored, paused: settings.paused, rules: settings.rules };
+    refreshSite();
     scan();
-    return site;
+    return settings;
   };
 
   const ui = createUI({ onRestore: (key) => mutateSite("restore", { key }) });
@@ -120,16 +130,20 @@ export const startContent = () => {
       });
     }
   });
+
   chrome.storage.onChanged.addListener((changes, area) => {
-    const change = changes[siteStorageKey(location.hostname)];
-    if (area === "local" && change) {
-      site = change.newValue || emptySite();
+    if (
+      area === "local" &&
+      applyStorageChanges(stored, changes, location.hostname)
+    ) {
+      refreshSite();
       schedule();
     }
   });
-  sendMessage("get")
+  sendMessage("load")
     .then((value) => {
-      site = value;
+      stored = value;
+      refreshSite();
       scan();
     })
     .catch((error) => ui.notify(error.message));

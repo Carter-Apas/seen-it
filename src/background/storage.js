@@ -20,7 +20,9 @@ export const mergeBackup = (data, imported) => {
     data.sites[host] = {
       paused: incoming.paused,
       rules: mergeEntries(previous.rules, incoming.rules, "id"),
-      ignored: mergeEntries(previous.ignored, incoming.ignored, "key"),
+      ignored: mergeEntries(previous.ignored, incoming.ignored, "key").sort(
+        (first, second) => first.at - second.at,
+      ),
     };
   }
   return data;

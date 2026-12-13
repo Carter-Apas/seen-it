@@ -2,6 +2,7 @@ const cleanText = (value) =>
   String(value || "")
     .replace(/\s+/g, " ")
     .trim();
+
 const canonicalURL = (value, base) => {
   try {
     const url = new URL(value, base);
@@ -28,6 +29,7 @@ const canonicalURL = (value, base) => {
     return null;
   }
 };
+
 const linkIdentity = (card, rule, base) => {
   const selector = rule.linkSelector || "a[href]";
   const links = card.matches(selector)

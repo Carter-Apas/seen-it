@@ -1,6 +1,7 @@
 import { element } from "./dom.js";
 
 import { validateRule } from "../shared/validation.js";
+
 export const renderRules = ({ site, onSave, onDelete, action }) => {
   element("rule-count").textContent = site.rules.length;
   element("rules").replaceChildren();
@@ -10,12 +11,14 @@ export const renderRules = ({ site, onSave, onDelete, action }) => {
     for (const name of ["name", "selector", "linkSelector", "attribute"])
       form.elements[name].value = rule[name];
     form.elements.mode.value = rule.mode;
+
     const fields = () => {
       form.querySelector(".link-field").hidden =
         form.elements.mode.value !== "link";
       form.querySelector(".attribute-field").hidden =
         form.elements.mode.value !== "attribute";
     };
+
     form.onchange = fields;
     fields();
     form.onsubmit = action(async (event) => {

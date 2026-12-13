@@ -13,10 +13,12 @@ let limit = 50;
 let granted = false;
 
 const send = (type, values = {}) => sendMessage(type, { host, ...values });
+
 const notice = (message) => {
   element("notice").textContent = message;
   element("notice").hidden = !message;
 };
+
 const action = (callback) => async (event) => {
   try {
     notice("");
@@ -25,6 +27,7 @@ const action = (callback) => async (event) => {
     notice(error.message);
   }
 };
+
 const mutate = async (type, values) => {
   site = await send(type, values);
   await render();
@@ -37,6 +40,7 @@ const renderIgnored = () =>
     limit,
     onRestore: (key) => action(() => mutate("restore", { key }))(),
   });
+
 const renderRules = () =>
   renderRulesView({
     site,
@@ -47,6 +51,7 @@ const renderRules = () =>
     },
     onDelete: (id) => action(() => mutate("deleteRule", { id }))(),
   });
+
 const renderHeader = () => {
   element("hostname").textContent = host || "Your shortlist, lighter.";
   element("pause").hidden = !host || !site.rules.length;
@@ -56,6 +61,7 @@ const renderHeader = () => {
     ? "＋ Choose an item pattern"
     : "＋ Enable here & pick an item";
 };
+
 const siteSummary = () => {
   if (!host) {
     return "Open a website to choose your first item pattern.";
@@ -65,6 +71,7 @@ const siteSummary = () => {
   }
   return `${site.rules.length} saved ${site.rules.length === 1 ? "pattern" : "patterns"} · ${site.ignored.length} ignored ${site.ignored.length === 1 ? "listing" : "listings"}`;
 };
+
 const renderStatus = async () => {
   let status = siteSummary();
   if (host === activeHost && granted && !site.paused) {
@@ -78,6 +85,7 @@ const renderStatus = async () => {
   }
   element("status").textContent = status;
 };
+
 const renderSites = async () => {
   const data = await send("export");
   element("sites").replaceChildren();
@@ -103,6 +111,7 @@ const renderSites = async () => {
     element("sites").append(button);
   }
 };
+
 const render = async () => {
   renderHeader();
   await renderStatus();
@@ -110,6 +119,7 @@ const render = async () => {
   renderRules();
   await renderSites();
 };
+
 element("pick").onclick = action(async () => {
   const origin = `${new URL(tab.url).protocol}//${activeHost}/*`;
   const allowed = await chrome.permissions.request({ origins: [origin] });

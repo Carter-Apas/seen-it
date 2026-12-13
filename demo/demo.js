@@ -1,5 +1,6 @@
 const listings = document.getElementById("listings");
 let nextId = 7;
+
 const addListing = (id, title, price) => {
   const card = document.createElement("article");
   card.className = "listing";
@@ -12,6 +13,7 @@ const addListing = (id, title, price) => {
   listings.append(card);
   return card;
 };
+
 [
   [1, "Yamaha 15hp · ready for summer", 1450],
   [2, "Mercury 9.9hp four stroke", 1800],

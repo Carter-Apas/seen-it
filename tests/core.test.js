@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 
 import { canonicalURL, identity } from "../src/shared/identity.js";
 import { validateBackup } from "../src/shared/validation.js";
+import { mergeBackup } from "../src/background/storage.js";
+import { applySiteAction } from "../src/background/site-actions.js";
 test("tracking is removed while query-based listing IDs are preserved", () => {
   assert.equal(
     canonicalURL(
@@ -52,6 +54,7 @@ test("explicit text and attribute identities avoid empty matches", () => {
 });
 test("a group containing multiple listings cannot inherit the first listing identity", () => {
   const link = (href) => ({ getAttribute: () => href });
+
   const card = {
     matches: () => false,
     querySelectorAll: () => [link("/item/1"), link("/item/2")],
@@ -87,4 +90,49 @@ test("backup rejects malformed data and prototype keys", () => {
     version: 1,
     sites: {},
   });
+});
+
+test("an import keeps ignored listings in the order they were ignored", async () => {
+  const data = {
+    version: 1,
+    sites: {
+      "example.com": {
+        paused: false,
+        rules: [],
+        ignored: [
+          { key: "url:old", title: "Old", at: 1000 },
+          { key: "url:both", title: "Both, earlier", at: 2000 },
+          { key: "url:newest", title: "Newest", at: 9000 },
+        ],
+      },
+    },
+  };
+  const backup = validateBackup({
+    version: 1,
+    sites: {
+      "example.com": {
+        paused: false,
+        rules: [],
+        ignored: [
+          { key: "url:from-backup", title: "From backup", at: 500 },
+          { key: "url:both", title: "Both, from backup", at: 5000 },
+        ],
+      },
+    },
+  });
+  const site = mergeBackup(data, backup).sites["example.com"];
+
+  assert.deepEqual(
+    site.ignored.map((item) => item.key),
+    ["url:from-backup", "url:old", "url:both", "url:newest"],
+  );
+  assert.equal(
+    site.ignored.find((item) => item.key === "url:both").title,
+    "Both, from backup",
+  );
+  await applySiteAction(site, { type: "undo" }, "example.com");
+  assert.equal(
+    site.ignored.some((item) => item.key === "url:newest"),
+    false,
+  );
 });

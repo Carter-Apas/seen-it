@@ -2,6 +2,7 @@ import { handleMessage } from "./messages.js";
 import { reconcileSites } from "./registration.js";
 
 let queue = Promise.resolve();
+
 const reconcile = () => reconcileSites().catch(console.error);
 
 chrome.runtime.onInstalled.addListener(reconcile);

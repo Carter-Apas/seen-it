@@ -1,4 +1,5 @@
 import { element } from "./dom.js";
+
 export const renderIgnored = ({ site, query, limit, onRestore }) => {
   element("count").textContent = site.ignored.length;
   element("undo").disabled = !site.ignored.length;

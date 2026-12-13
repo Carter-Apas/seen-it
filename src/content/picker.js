@@ -1,6 +1,7 @@
 import { inferCard, learnPattern } from "./patterns.js";
 
 import { identity } from "../shared/identity.js";
+
 export const createPicker = ({ ui, onChange, onSave }) => {
   const { host, sheet, panel, outline, notify } = ui;
   let picking = false;
@@ -8,6 +9,7 @@ export const createPicker = ({ ui, onChange, onSave }) => {
   let candidate = null;
   let rule = null;
   const previewed = new Set();
+
   const updateOutline = () => {
     const target = selected || candidate;
     if (!target || !picking) {
@@ -23,11 +25,13 @@ export const createPicker = ({ ui, onChange, onSave }) => {
       height: `${rect.height}px`,
     });
   };
+
   const clearPreview = () => {
     for (const card of previewed)
       card.removeAttribute("data-dom-ignorer-preview");
     previewed.clear();
   };
+
   const stopPicker = () => {
     picking = false;
     selected = null;
@@ -38,6 +42,7 @@ export const createPicker = ({ ui, onChange, onSave }) => {
     updateOutline();
     onChange();
   };
+
   const startPicker = () => {
     stopPicker();
     picking = true;
@@ -47,6 +52,7 @@ export const createPicker = ({ ui, onChange, onSave }) => {
     panel.querySelector("#cancel").onclick = stopPicker;
     onChange();
   };
+
   const choose = (target) => {
     if (
       !target ||
@@ -108,6 +114,7 @@ export const createPicker = ({ ui, onChange, onSave }) => {
     preview();
     updateOutline();
   };
+
   const preview = () => {
     clearPreview();
     const count = panel.querySelector("#count");
@@ -142,6 +149,7 @@ export const createPicker = ({ ui, onChange, onSave }) => {
       save.disabled = true;
     }
   };
+
   document.addEventListener(
     "pointerover",
     (event) => {

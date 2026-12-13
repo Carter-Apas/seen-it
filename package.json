@@ -23,11 +23,11 @@
     "check": "npm run lint && npm run format:check && npm test"
   },
   "devDependencies": {
-    "@cartercree/eslint-config": "2.1.3",
-    "@eslint/js": "^9.39.5",
+    "@cartercree/eslint-config": "4.1.0",
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "1.55.1",
     "esbuild": "^0.28.2",
-    "eslint": "^9.39.5",
+    "eslint": "^10.17.0",
     "prettier": "^3.9.6"
   }
 }

@@ -11,11 +11,13 @@ export const startContent = () => {
   let timer;
   let frame;
   let result = { matches: [], hidden: new Set(), errors: [] };
+
   const mutateSite = async (type, values) => {
     site = await sendMessage(type, values);
     scan();
     return site;
   };
+
   const ui = createUI({ onRestore: (key) => mutateSite("restore", { key }) });
   const controls = createControls({
     onIgnore: async (key, title) => {
@@ -30,6 +32,7 @@ export const startContent = () => {
     onChange: () => scan(),
     onSave: (rule) => mutateSite("saveRule", { rule }),
   });
+
   const observe = () =>
     observer.observe(document.documentElement, {
       subtree: true,
@@ -37,12 +40,15 @@ export const startContent = () => {
       characterData: true,
       attributes: true,
     });
+
   const schedule = () => {
     if (!timer) {
       timer = setTimeout(scan, 100);
     }
   };
+
   const observer = new MutationObserver(schedule);
+
   const scan = () => {
     clearTimeout(timer);
     timer = null;
@@ -67,6 +73,7 @@ export const startContent = () => {
     controls.render(result.matches);
     observe();
   };
+
   const reposition = () => {
     if (frame) {
       return;
@@ -80,6 +87,7 @@ export const startContent = () => {
       }
     });
   };
+
   addEventListener(
     "scroll",
     (event) => {

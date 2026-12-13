@@ -1,4 +1,5 @@
 import { cleanText, identity } from "../shared/identity.js";
+
 const segment = (element) => {
   const tag = element.localName;
   for (const attr of ["data-testid", "data-test", "itemprop", "role"]) {
@@ -13,12 +14,14 @@ const segment = (element) => {
     .slice(0, 2);
   return tag + classes.map((name) => `.${CSS.escape(name)}`).join("");
 };
+
 const listingLink = (target) =>
   target.matches("a[href]")
     ? target
     : target.querySelector(
         'a[href*="/marketplace/item/"],a[href*="/listing/"],a[href*="/job/"]',
       ) || target.querySelector("a[href]");
+
 const linkPattern = (link) => {
   let linkSelector = "a[href]";
   if (link) {
@@ -35,6 +38,7 @@ const linkPattern = (link) => {
   }
   return linkSelector;
 };
+
 const learnPattern = (target) => {
   const link = listingLink(target);
   const linkSelector = linkPattern(link);
@@ -54,6 +58,7 @@ const learnPattern = (target) => {
   }
   return { selector, linkSelector, mode: link ? "link" : "text" };
 };
+
 const inferCard = (target) => {
   let current = target.closest("a[href]") || target;
   for (
@@ -81,6 +86,7 @@ const inferCard = (target) => {
     target
   );
 };
+
 const cardTitle = (card) => {
   const heading = card.querySelector("h1,h2,h3,h4,[role=heading]");
   return (

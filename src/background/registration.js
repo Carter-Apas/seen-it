@@ -1,4 +1,4 @@
-import { readDatabase } from "./storage.js";
+import { listHosts } from "./storage.js";
 
 import { CONTENT_SCRIPTS } from "../shared/constants.js";
 
@@ -35,8 +35,7 @@ export const registerSite = async (host) => {
 };
 
 export const reconcileSites = async () => {
-  const data = await readDatabase();
-  for (const host of Object.keys(data.sites)) {
+  for (const host of await listHosts()) {
     await registerSite(host);
   }
 };

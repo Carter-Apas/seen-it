@@ -2,6 +2,7 @@ import {
   mergeBackup,
   readDatabase,
   readSite,
+  readStoredSite,
   writeDatabase,
   writeSite,
 } from "./storage.js";
@@ -10,15 +11,16 @@ import { applySiteAction } from "./site-actions.js";
 
 import { validateBackup, validateHost } from "../shared/validation.js";
 
+const PAGE_REQUESTS = ["load", "saveRule", "ignore", "restore"];
+
+const isOwnPage = (sender) =>
+  Boolean(sender.url?.startsWith(chrome.runtime.getURL("")));
+
 const resolveHost = (message, sender) => {
-  const ownPage = sender.url?.startsWith(chrome.runtime.getURL(""));
-  if (ownPage) {
+  if (isOwnPage(sender)) {
     return message.host;
   }
-  if (
-    !sender.tab ||
-    !["get", "saveRule", "ignore", "restore"].includes(message.type)
-  ) {
+  if (!sender.tab || !PAGE_REQUESTS.includes(message.type)) {
     throw new Error("Unsupported page request.");
   }
   return new URL(sender.url).hostname;
@@ -36,11 +38,14 @@ export const handleMessage = async (message, sender) => {
     return true;
   }
   validateHost(host);
+  if (message.type === "load") {
+    return readStoredSite(host);
+  }
   const site = await readSite(host);
   if (message.type === "get") {
     return site;
   }
   await applySiteAction(site, message, host);
   await writeSite(host, site);
-  return site;
+  return isOwnPage(sender) ? site : { paused: site.paused, rules: site.rules };
 };

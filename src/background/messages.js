@@ -1,8 +1,9 @@
 import {
-  getSite,
   mergeBackup,
   readDatabase,
+  readSite,
   writeDatabase,
+  writeSite,
 } from "./storage.js";
 import { reconcileSites } from "./registration.js";
 import { applySiteAction } from "./site-actions.js";
@@ -25,22 +26,21 @@ const resolveHost = (message, sender) => {
 
 export const handleMessage = async (message, sender) => {
   const host = resolveHost(message, sender);
-  const data = await readDatabase();
   if (message.type === "export") {
-    return data;
+    return readDatabase();
   }
   if (message.type === "import") {
-    await writeDatabase(mergeBackup(data, validateBackup(message.data)));
+    const backup = validateBackup(message.data);
+    await writeDatabase(mergeBackup(await readDatabase(), backup));
     await reconcileSites();
     return true;
   }
   validateHost(host);
-  const site = getSite(data, host);
+  const site = await readSite(host);
   if (message.type === "get") {
     return site;
   }
   await applySiteAction(site, message, host);
-  data.sites[host] = site;
-  await writeDatabase(data);
+  await writeSite(host, site);
   return site;
 };

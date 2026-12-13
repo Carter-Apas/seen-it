@@ -1,6 +1,7 @@
 import { element } from "./dom.js";
 import { renderIgnored as renderIgnoredView } from "./ignored.js";
 import { renderRules as renderRulesView } from "./rules.js";
+import { renderUsage } from "./usage.js";
 
 import { emptySite, validateBackup } from "../shared/validation.js";
 import { sendMessage } from "../shared/messaging.js";
@@ -118,6 +119,7 @@ const render = async () => {
   renderIgnored();
   renderRules();
   await renderSites();
+  await renderUsage();
 };
 
 element("pick").onclick = action(async () => {

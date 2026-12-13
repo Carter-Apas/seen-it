@@ -52,7 +52,7 @@ The preview displays distinct identities: if many unrelated cards share one iden
 - **Saved sites** lets you manage data for sites that are not currently open.
 - Export/import backs up all rules and ignored identities. Import merges by rule ID and listing identity; incoming entries win conflicts. Access to new sites still needs to be granted from their tabs.
 
-Data stays in `chrome.storage.local`: hostnames, selectors, listing identities, a short title, and the time ignored. No server, analytics, or third-party requests. Backups contain this same data. Storage is limited by Chrome’s local storage quota; write failures are shown without hiding the listing. Uninstalling the extension removes its local data.
+Data stays in `chrome.storage.local`: hostnames, selectors, listing identities, a short title, and the time ignored. No server, analytics, or third-party requests. Backups contain this same data. The extension requests `unlimitedStorage`, which shows no install warning, so a long ignored list never hits Chrome’s local storage quota (5 MB before Chrome 114, 10 MB after). The popup shows how much data is stored on this device. Write failures are still shown without hiding the listing. Uninstalling the extension removes its local data.
 
 Site access uses [Chrome’s optional permissions](https://developer.chrome.com/docs/extensions/develop/concepts/declare-permissions) and [registered content scripts](https://developer.chrome.com/docs/extensions/develop/concepts/content-scripts). It is requested per site and persists for subsequent visits. Revoke access through Chrome’s extension settings; refresh existing tabs to remove already injected controls.
 

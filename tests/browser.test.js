@@ -285,6 +285,9 @@ test(
         .getByRole("button", { name: "127.0.0.1", exact: true })
         .click();
       await expect(popup.locator("#count")).toHaveText("1");
+      await expect(popup.locator("#usage")).toHaveText(
+        /^Stored on this device: \d+(\.\d)? (bytes|KB)$/,
+      );
       await popup.getByRole("button", { name: "Pause", exact: true }).click();
       await expect(page.locator('article[data-id="1"]')).toBeVisible();
       await expect(dismissButtons).toHaveCount(0);

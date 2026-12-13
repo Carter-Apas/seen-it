@@ -1,10 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 
 import { canonicalURL, identity } from "../src/shared/identity.js";
 import { validateBackup } from "../src/shared/validation.js";
 import { mergeBackup } from "../src/background/storage.js";
 import { applySiteAction } from "../src/background/site-actions.js";
+import { formatBytes } from "../src/popup/usage.js";
 test("tracking is removed while query-based listing IDs are preserved", () => {
   assert.equal(
     canonicalURL(
@@ -135,4 +137,18 @@ test("an import keeps ignored listings in the order they were ignored", async ()
     site.ignored.some((item) => item.key === "url:newest"),
     false,
   );
+});
+
+test("storage use is shown in readable units", () => {
+  assert.equal(formatBytes(1), "1 byte");
+  assert.equal(formatBytes(900), "900 bytes");
+  assert.equal(formatBytes(1536), "1.5 KB");
+  assert.equal(formatBytes(5 * 1024 * 1024), "5.0 MB");
+});
+
+test("the extension is not limited by the local storage quota", async () => {
+  const manifest = JSON.parse(
+    await readFile(new URL("../manifest.json", import.meta.url), "utf8"),
+  );
+  assert.ok(manifest.permissions.includes("unlimitedStorage"));
 });

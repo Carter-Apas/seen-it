@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "Dismiss once. Browse fresh. Hide listings you have already seen.",
   "minimum_chrome_version": "105",
-  "permissions": ["storage", "activeTab", "scripting"],
+  "permissions": ["storage", "unlimitedStorage", "activeTab", "scripting"],
   "optional_host_permissions": ["http://*/*", "https://*/*"],
   "background": { "service_worker": "dist/background.js", "type": "module" },
   "action": { "default_popup": "public/popup.html", "default_title": "Seen It" }

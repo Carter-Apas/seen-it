@@ -2,6 +2,7 @@ import { cardTitle } from "./patterns.js";
 import { controlGeometry } from "./geometry.js";
 
 import { identity } from "../shared/identity.js";
+
 export const createControls = ({ onIgnore, onRefresh, notify }) => {
   const controls = new Map();
   let nestedScrollTimer;
@@ -12,6 +13,7 @@ export const createControls = ({ onIgnore, onRefresh, notify }) => {
   const controlsShadow = controlsHost.attachShadow({ mode: "open" });
 
   document.documentElement.append(controlsHost);
+
   const render = (matches) => {
     const active = new Set();
     for (const match of matches) {
@@ -69,6 +71,7 @@ export const createControls = ({ onIgnore, onRefresh, notify }) => {
     }
     layoutControls();
   };
+
   const layoutControls = () => {
     for (const [card, control] of controls) {
       const properties = controlGeometry(card, nestedScrolling);
@@ -89,5 +92,6 @@ export const createControls = ({ onIgnore, onRefresh, notify }) => {
       layoutControls();
     }, 120);
   };
+
   return { host: controlsHost, render, layout: layoutControls, pauseForScroll };
 };

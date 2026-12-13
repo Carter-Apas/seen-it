@@ -22,6 +22,7 @@ export const startDemo = (port = 4173) => {
     server.listen(port, "127.0.0.1", () => resolve(server)),
   );
 };
+
 if (process.argv[1]?.endsWith("demo/server.js")) {
   await startDemo();
   console.log("Demo ready at http://127.0.0.1:4173");

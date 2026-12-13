@@ -117,6 +117,7 @@ test(
           .querySelector("dom-ignorer-controls")
           .shadowRoot.querySelector("dom-ignorer-control");
         const button = control.shadowRoot.querySelector("button");
+
         const offset = () => {
           const cardRect = card.getBoundingClientRect();
           const buttonRect = button.getBoundingClientRect();
@@ -126,6 +127,7 @@ test(
             buttonTop: buttonRect.top,
           };
         };
+
         const before = offset();
         window.scrollTo(0, card.getBoundingClientRect().top + 50);
         const down = offset();

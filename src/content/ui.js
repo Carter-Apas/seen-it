@@ -1,4 +1,5 @@
 import styles from "./ui.css";
+
 export const createUI = ({ onRestore }) => {
   let toastTimer;
   const host = document.createElement("dom-ignorer-ui");

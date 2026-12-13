@@ -52,6 +52,7 @@ test("explicit text and attribute identities avoid empty matches", () => {
 });
 test("a group containing multiple listings cannot inherit the first listing identity", () => {
   const link = (href) => ({ getAttribute: () => href });
+
   const card = {
     matches: () => false,
     querySelectorAll: () => [link("/item/1"), link("/item/2")],

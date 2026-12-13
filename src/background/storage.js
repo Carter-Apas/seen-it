@@ -102,13 +102,21 @@ export const readStoredSite = async (host) => {
   return { ...siteMeta(entry), chunks: entry.chunks };
 };
 
-export const readDatabase = async () => {
+const storedKeys = async () =>
+  chrome.storage.local.getKeys
+    ? chrome.storage.local.getKeys()
+    : Object.keys(await chrome.storage.local.get(null));
+
+export const listHosts = async () => {
   await ready();
-  const hosts = Object.keys(await chrome.storage.local.get(null))
+  return (await storedKeys())
     .filter((key) => key.startsWith(SITE_PREFIX))
     .map((key) => key.slice(SITE_PREFIX.length));
+};
+
+export const readDatabase = async () => {
   const sites = {};
-  for (const host of hosts) sites[host] = await readSite(host);
+  for (const host of await listHosts()) sites[host] = await readSite(host);
   return { version: 1, sites };
 };
 

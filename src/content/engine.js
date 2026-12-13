@@ -5,6 +5,7 @@ import { applyHidden, collectMatches } from "./matching.js";
 
 import { sendMessage } from "../shared/messaging.js";
 import { emptySite } from "../shared/validation.js";
+import { siteStorageKey } from "../shared/constants.js";
 
 export const startContent = () => {
   let site = emptySite();
@@ -120,8 +121,9 @@ export const startContent = () => {
     }
   });
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === "local" && changes.data) {
-      site = changes.data.newValue?.sites?.[location.hostname] || emptySite();
+    const change = changes[siteStorageKey(location.hostname)];
+    if (area === "local" && change) {
+      site = change.newValue || emptySite();
       schedule();
     }
   });

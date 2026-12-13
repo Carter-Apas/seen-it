@@ -192,6 +192,64 @@ test(
         container.style.removeProperty("overflow");
         container.style.removeProperty("grid-auto-rows");
       });
+      await expect(page.locator("dom-ignorer-control").first()).toHaveCSS(
+        "visibility",
+        "visible",
+      );
+      const underHeader = await page.evaluate(async () => {
+        const frame = () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          );
+
+        const header = document.querySelector("header");
+        header.style.cssText =
+          "position:sticky;top:0;z-index:10;background:#fff;max-width:none";
+        const card = document.querySelector("article");
+        const overlay = document.querySelector("dom-ignorer-controls");
+        const button = overlay.shadowRoot
+          .querySelector("dom-ignorer-control")
+          .shadowRoot.querySelector("button");
+
+        const buttonPoint = () => {
+          const rect = button.getBoundingClientRect();
+          return [rect.left + rect.width / 2, rect.top + rect.height / 2];
+        };
+
+        window.scrollTo(
+          0,
+          scrollY +
+            card.getBoundingClientRect().top -
+            header.getBoundingClientRect().height +
+            30,
+        );
+        await frame();
+        const [x, y] = buttonPoint();
+        const covered = document.elementFromPoint(x, y);
+        const result = {
+          buttonUnderHeader: y < header.getBoundingClientRect().bottom,
+          headerOnTop: covered !== overlay && header.contains(covered),
+        };
+        window.scrollTo(0, scrollY + card.getBoundingClientRect().top - 200);
+        await frame();
+        result.visibleBelowHeader =
+          document.elementFromPoint(...buttonPoint()) === overlay;
+        header.style.cssText = "";
+        window.scrollTo(0, 0);
+        await frame();
+        return result;
+      });
+      assert.equal(underHeader.buttonUnderHeader, true);
+      assert.equal(
+        underHeader.headerOnTop,
+        true,
+        "controls must pass behind sticky page headers",
+      );
+      assert.equal(
+        underHeader.visibleBelowHeader,
+        true,
+        "controls must reappear once their card clears the header",
+      );
       await page.getByRole("button", { name: /Ignore .*Yamaha/ }).click();
       await expect(page.locator('article[data-id="1"]')).toBeHidden();
       await page
